@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 Grid — F1 Drivers &amp; Teams</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #131316;
+    --surface: #1c1c20;
+    --surface-2: #222226;
+    --text: #edeae2;
+    --text-dim: #8f8f96;
+    --hairline: #2e2e33;
+    --purple: #7c2ae8;
+    --green: #16c172;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Barlow', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{
+    font-family:'Oswald', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.02em;
+  }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  a{color:inherit; text-decoration:none;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 32px;
+    background:rgba(19,19,22,0.85);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--hairline);
+  }
+  .brand{ font-family:'Oswald'; font-weight:700; font-size:18px; letter-spacing:0.06em; }
+  .brand span{ color:var(--purple); }
+  .nav-links{ display:flex; gap:28px; }
+  .nav-links a{
+    font-size:13px; text-transform:uppercase; letter-spacing:0.08em;
+    color:var(--text-dim); font-weight:500; transition:color .2s;
+    padding-bottom:2px; border-bottom:2px solid transparent;
+  }
+  .nav-links a:hover, .nav-links a.active{ color:var(--text); border-color:var(--purple); }
+  .nav-toggle{ display:none; background:none; border:none; color:var(--text); font-size:22px; cursor:pointer; }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:120px 32px 60px;
+    position:relative;
+    border-bottom:1px solid var(--hairline);
+  }
+  .hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 78px, rgba(255,255,255,0.025) 78px 79px);
+    pointer-events:none;
+  }
+  .eyebrow-row{
+    display:flex; align-items:center; gap:10px; margin-bottom:18px;
+  }
+  .dot{ width:8px; height:8px; border-radius:50%; background:var(--purple); animation:pulse 1.6s infinite; }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+  .eyebrow{ font-family:'JetBrains Mono'; font-size:12px; letter-spacing:0.15em; color:var(--text-dim); text-transform:uppercase; }
+  .hero h1{
+    font-size:clamp(48px, 10vw, 128px);
+    line-height:0.92;
+    font-weight:700;
+    max-width:1100px;
+  }
+  .hero h1 .accent{ color:var(--purple); }
+  .hero-sub{
+    max-width:520px; margin-top:24px; font-size:17px; color:var(--text-dim); line-height:1.6;
+  }
+
+  /* ticker */
+  .ticker-wrap{
+    margin-top:60px; border-top:1px solid var(--hairline); border-bottom:1px solid var(--hairline);
+    padding:14px 0; overflow:hidden; white-space:nowrap; position:relative;
+  }
+  .ticker{
+    display:inline-flex; gap:40px; animation:scroll 38s linear infinite;
+    font-family:'JetBrains Mono'; font-size:13px; color:var(--text-dim);
+  }
+  .ticker span.hl{ color:var(--text); }
+  .ticker .swatch{ display:inline-block; width:8px; height:8px; margin-right:8px; border-radius:1px; vertical-align:middle; }
+  @keyframes scroll{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+
+  /* ---------- SECTION HEADERS ---------- */
+  .section{ padding:100px 32px; max-width:1280px; margin:0 auto; }
+  .section-head{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:48px; flex-wrap:wrap; gap:16px; }
+  .section-head h2{ font-size:clamp(30px,5vw,48px); font-weight:700; }
+  .section-head p{ color:var(--text-dim); font-size:14px; max-width:360px; }
+
+  /* ---------- DRIVER GRID ---------- */
+  .constructors{ display:flex; flex-direction:column; gap:2px; }
+  .team-row{
+    background:var(--surface);
+    border:1px solid var(--hairline);
+    display:grid;
+    grid-template-columns:6px 90px 1fr 1fr;
+    align-items:stretch;
+    position:relative;
+    transition:background .25s;
+  }
+  .team-row:hover{ background:var(--surface-2); }
+  .team-bar{ width:6px; }
+  .team-pos{
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono'; font-size:13px; color:var(--text-dim);
+    border-right:1px solid var(--hairline);
+  }
+  .team-info{ padding:22px 24px; border-right:1px solid var(--hairline); }
+  .team-info h3{ font-size:22px; font-weight:600; margin-bottom:6px; }
+  .team-info p{ font-size:13px; color:var(--text-dim); line-height:1.5; max-width:420px; }
+  .team-drivers{ display:grid; grid-template-columns:1fr 1fr; }
+  .driver-cell{
+    padding:22px 24px; display:flex; flex-direction:column; justify-content:center; gap:4px;
+    border-right:1px solid var(--hairline);
+  }
+  .driver-cell:last-child{ border-right:none; }
+  .driver-name{ font-family:'Oswald'; font-size:19px; font-weight:600; letter-spacing:0.01em; }
+  .driver-tag{ font-family:'JetBrains Mono'; font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.08em; }
+
+  @media (max-width:860px){
+    .team-row{ grid-template-columns:6px 48px 1fr; }
+    .team-drivers{ grid-column:1 / -1; grid-template-columns:1fr 1fr; border-top:1px solid var(--hairline); }
+    .team-info{ border-right:none; }
+  }
+  @media (max-width:560px){
+    .team-drivers{ grid-template-columns:1fr; }
+    .driver-cell{ border-right:none; border-bottom:1px solid var(--hairline); }
+  }
+
+  /* ---------- ABOUT / SIGNATURE STRIP ---------- */
+  .strip{
+    background:var(--surface);
+    border-top:1px solid var(--hairline);
+    border-bottom:1px solid var(--hairline);
+    padding:80px 32px;
+  }
+  .strip-inner{
+    max-width:1280px; margin:0 auto;
+    display:grid; grid-template-columns:1fr 1fr; gap:60px;
+  }
+  .strip h2{ font-size:clamp(26px,4vw,38px); margin-bottom:18px; }
+  .strip p{ color:var(--text-dim); font-size:15px; line-height:1.7; max-width:480px; }
+  .stat-list{ display:flex; flex-direction:column; gap:22px; }
+  .stat-row{ display:flex; justify-content:space-between; border-bottom:1px solid var(--hairline); padding-bottom:14px; }
+  .stat-row .label{ font-size:13px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.08em; }
+  .stat-row .value{ font-family:'JetBrains Mono'; font-size:15px; }
+  .stat-row .value.purple{ color:var(--purple); }
+  .stat-row .value.green{ color:var(--green); }
+  @media (max-width:760px){ .strip-inner{ grid-template-columns:1fr; } }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    padding:48px 32px; display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:16px; font-size:13px; color:var(--text-dim);
+  }
+  footer .brand{ font-size:14px; }
+
+  /* mobile nav */
+  @media (max-width:760px){
+    .nav-links{
+      position:fixed; top:60px; right:0; left:0; background:var(--bg);
+      flex-direction:column; padding:20px 32px; border-bottom:1px solid var(--hairline);
+      transform:translateY(-140%); transition:transform .25s; gap:18px;
+    }
+    .nav-links.open{ transform:translateY(0); }
+    .nav-toggle{ display:block; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">2026<span>/</span>GRID</div>
+  <div class="nav-links" id="navLinks">
+    <a href="#hero" class="nav-link active">Home</a>
+    <a href="#grid" class="nav-link">Grid</a>
+    <a href="#signature" class="nav-link">Season</a>
+  </div>
+  <button class="nav-toggle" id="navToggle">☰</button>
+</nav>
+
+<section class="hero" id="hero">
+  <div class="eyebrow-row">
+    <div class="dot"></div>
+    <div class="eyebrow">2026 Season · 11 Teams · 22 Drivers</div>
+  </div>
+  <h1>The Grid<br>Resets<span class="accent">.</span></h1>
+  <p class="hero-sub">A new technical era, two new manufacturers, and one rookie stepping onto the biggest stage in motorsport. Here's who's lining up for 2026.</p>
+
+  <div class="ticker-wrap">
+    <div class="ticker" id="ticker"></div>
+  </div>
+</section>
+
+<section class="section" id="grid">
+  <div class="section-head">
+    <h2>Full Grid</h2>
+    <p>Every constructor and driver pairing confirmed for the 2026 championship.</p>
+  </div>
+  <div class="constructors" id="constructorList"></div>
+</section>
+
+<section class="strip" id="signature">
+  <div class="strip-inner">
+    <div>
+      <h2>New rules,<br>new hierarchy.</h2>
+      <p>2026 brings the biggest regulation overhaul in a generation — new chassis rules, a new power-unit formula, and a grid reshuffled by two debutant teams. Old form guides mean little until the first flag drops.</p>
+    </div>
+    <div class="stat-list">
+      <div class="stat-row"><div class="label">Teams on the grid</div><div class="value purple">11</div></div>
+      <div class="stat-row"><div class="label">Drivers on the grid</div><div class="value">22</div></div>
+      <div class="stat-row"><div class="label">New manufacturer entries</div><div class="value green">2 — Audi, Cadillac</div></div>
+      <div class="stat-row"><div class="label">Rookies on the grid</div><div class="value">1 — A. Lindblad</div></div>
+      <div class="stat-row"><div class="label">Power unit eras beginning</div><div class="value purple">Red Bull Ford</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="brand">2026 / GRID</div>
+  <div>Built for fans following every constructor into a new era.</div>
+</footer>
+
+<script>
+const teams = [
+  { team:"McLaren", color:"#FF8000", drivers:["Lando Norris","Oscar Piastri"], note:"Reigning constructors' champions enter 2026 defending back-to-back titles with an unchanged pairing." },
+  { team:"Ferrari", color:"#E8002D", drivers:["Lewis Hamilton","Charles Leclerc"], note:"Hamilton begins his second season in red alongside Leclerc, chasing a first title together." },
+  { team:"Red Bull Racing", color:"#3671C6", drivers:["Max Verstappen","Isack Hadjar"], note:"A new in-house Red Bull Ford power unit era, with Hadjar promoted after a standout rookie year." },
+  { team:"Mercedes", color:"#27F4D2", drivers:["George Russell","Kimi Antonelli"], note:"Antonelli returns for year two after a podium-laden debut season alongside Russell." },
+  { team:"Aston Martin", color:"#229971", drivers:["Fernando Alonso","Lance Stroll"], note:"A new power unit partner and Adrian Newey's design influence headline a fresh car for 2026." },
+  { team:"Williams", color:"#64C4FF", drivers:["Alex Albon","Carlos Sainz"], note:"Sainz's second season alongside Albon as Williams continues rebuilding toward the front." },
+  { team:"Audi", color:"#0F6B52", drivers:["Nico Hülkenberg","Gabriel Bortoleto"], note:"The Sauber-run squad becomes a full factory Audi entry, one of two new manufacturers this season." },
+  { team:"Alpine", color:"#0093CC", drivers:["Pierre Gasly","Franco Colapinto"], note:"Colapinto secures a full-time seat after a tricky debut season, partnering the experienced Gasly." },
+  { team:"Haas", color:"#B6BABD", drivers:["Esteban Ocon","Oliver Bearman"], note:"A settled, young pairing heads into a second full season together." },
+  { team:"Racing Bulls", color:"#6692FF", drivers:["Liam Lawson","Arvid Lindblad"], note:"Lindblad is the grid's only rookie, stepping in after Hadjar's promotion to the senior Red Bull team." },
+  { team:"Cadillac", color:"#D4AF37", drivers:["Sergio Pérez","Valtteri Bottas"], note:"Formula 1's newest team fields two race-winning veterans for its debut season." },
+];
+
+const list = document.getElementById("constructorList");
+teams.forEach((t, i) => {
+  const row = document.createElement("div");
+  row.className = "team-row";
+  row.innerHTML = `
+    <div class="team-bar" style="background:${t.color}"></div>
+    <div class="team-pos">${String(i+1).padStart(2,"0")}</div>
+    <div class="team-info">
+      <h3>${t.team}</h3>
+      <p>${t.note}</p>
+    </div>
+    <div class="team-drivers">
+      <div class="driver-cell">
+        <div class="driver-name">${t.drivers[0]}</div>
+        <div class="driver-tag" style="color:${t.color}">Car 1</div>
+      </div>
+      <div class="driver-cell">
+        <div class="driver-name">${t.drivers[1]}</div>
+        <div class="driver-tag" style="color:${t.color}">Car 2</div>
+      </div>
+    </div>
+  `;
+  list.appendChild(row);
+});
+
+// ticker
+const tickerEl = document.getElementById("ticker");
+let tickerHTML = "";
+teams.forEach(t => {
+  t.drivers.forEach(d => {
+    tickerHTML += `<span><span class="swatch" style="background:${t.color}"></span><span class="hl">${d}</span> — ${t.team}</span>`;
+  });
+});
+tickerEl.innerHTML = tickerHTML + tickerHTML; // duplicate for seamless loop
+
+// nav active state + mobile toggle
+const links = document.querySelectorAll(".nav-link");
+const sections = ["hero","grid","signature"].map(id => document.getElementById(id));
+window.addEventListener("scroll", () => {
+  let current = sections[0].id;
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) current = s.id; });
+  links.forEach(l => l.classList.toggle("active", l.getAttribute("href") === "#" + current));
+});
+
+const navToggle = document.getElementById("navToggle");
+const navLinks = document.getElementById("navLinks");
+navToggle.addEventListener("click", () => navLinks.classList.toggle("open"));
+links.forEach(l => l.addEventListener("click", () => navLinks.classList.remove("open")));
+</script>
+
+</body>
+</html>
